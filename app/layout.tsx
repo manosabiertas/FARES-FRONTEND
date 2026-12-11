@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
 import { Playfair_Display, Lato } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 import './globals.css'
 
@@ -24,7 +23,7 @@ export const metadata: Metadata = {
   description: 'Padre Diego Fares SJ',
   generator: 'Next.js',
   icons: {
-    icon: '/images/logo.png',
+    icon: '/images/logo.svg',
     shortcut: '/images/logo.svg',
     apple: '/images/logo.svg',
   },
@@ -39,7 +38,6 @@ export default function RootLayout({
     <html lang="en">
       <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable} ${playfairDisplay.variable} ${lato.variable}`}>
         {children}
-        <Analytics />
         <GoogleAnalytics />
       </body>
     </html>
