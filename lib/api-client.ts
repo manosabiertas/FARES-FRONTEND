@@ -37,6 +37,39 @@ export interface HealthResponse {
   references_loaded: number
 }
 
+export interface ContemplacionCalendario {
+  id: number
+  titulo?: string
+  resumen?: string
+  lecturas?: string[] | string
+  link?: string
+  ciclo?: string
+  tiempo_liturgico?: string
+  dominical?: boolean
+  fuente?: string
+  celebracion_clave?: string
+  fecha: string // día del calendario (AAAA-MM-DD) al que corresponde
+  fecha_original?: string // fecha en que se escribió la contemplación
+}
+
+export type TiempoLiturgico =
+  | 'Adviento'
+  | 'Navidad'
+  | 'Cuaresma'
+  | 'Triduo Pascual'
+  | 'Pascua'
+  | 'Tiempo Ordinario'
+
+export interface CalendarioSemanaResponse {
+  desde: string // domingo (AAAA-MM-DD)
+  hasta: string // sábado (AAAA-MM-DD)
+  tiempo_liturgico: TiempoLiturgico
+  ciclo: 'A' | 'B' | 'C'
+  dias: { fecha: string; lectura?: string; fiesta?: string; contemplaciones: number[] }[]
+  contemplaciones: ContemplacionCalendario[]
+  datos_disponibles: { desde: string | null; hasta: string | null }
+}
+
 class DiegoFaresAPI {
   private baseURL: string
   private currentThreadId: string | null = null
@@ -83,6 +116,15 @@ class DiegoFaresAPI {
 
   async health(): Promise<HealthResponse> {
     const response = await fetch(`${this.baseURL}/health`)
+    if (!response.ok) {
+      throw new Error(`Error ${response.status}: ${await response.text()}`)
+    }
+    return await response.json()
+  }
+
+  /** Contemplaciones de la semana (domingo a sábado) que contiene `fecha` (AAAA-MM-DD). */
+  async calendarioSemana(fecha: string): Promise<CalendarioSemanaResponse> {
+    const response = await fetch(`${this.baseURL}/calendario/semana?fecha=${encodeURIComponent(fecha)}`)
     if (!response.ok) {
       throw new Error(`Error ${response.status}: ${await response.text()}`)
     }
